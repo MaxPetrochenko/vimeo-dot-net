@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "jira-onprem": {
+      "command": "npx",
+      "args": ["-y", "mcp-jira-onprem"],
+      "env": {
+        "JIRA_URL": "https://jira.yourcompany.com",
+        "AUTH_TYPE": "basic",
+        "JIRA_USERNAME": "your-username",
+        "JIRA_PASSWORD": "your-password",
+        "VERIFY_SSL": "false"
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "mcp-jira-onprem",
+  "version": "1.0.0",
+  "description": "MCP server for connecting to on-premise Jira instances",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx src/index.ts",
+    "test:connection": "npm run build && node scripts/test-connection.js",
+    "docker:build": "docker build -t mcp-jira-onprem .",
+    "docker:run": "docker run --rm --env-file .env mcp-jira-onprem"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^0.5.0",
+    "axios": "^1.6.2",
+    "dotenv": "^16.3.1",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.5",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3"
+  },
+  "keywords": ["mcp", "jira", "on-premise", "atlassian"],
+  "author": "",
+  "license": "MIT"
+}
