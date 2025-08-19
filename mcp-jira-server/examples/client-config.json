@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "jira": {
+      "command": "node",
+      "args": ["/path/to/mcp-jira-server/dist/index.js"],
+      "env": {
+        "JIRA_BASE_URL": "https://your-jira-instance.com",
+        "JIRA_USERNAME": "your-username",
+        "JIRA_PASSWORD": "your-password",
+        "JIRA_TIMEOUT": "30000"
+      }
+    }
+  }
+}
