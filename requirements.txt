@@ -1,0 +1,11 @@
+# MCP Server for Jira On-Premise Integration
+# Python dependencies
+
+# MCP (Model Context Protocol) framework
+mcp>=1.0.0
+
+# HTTP client for Jira API requests
+aiohttp>=3.9.0
+
+# Additional utilities
+python-dotenv>=1.0.0
