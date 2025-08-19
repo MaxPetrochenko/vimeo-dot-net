@@ -1,0 +1,28 @@
+{
+  "name": "jira-mcp-server",
+  "version": "0.1.0",
+  "description": "MCP server for connecting to Jira Data Center/Server (on-prem) via REST API.",
+  "type": "module",
+  "main": "jira-mcp-server.js",
+  "scripts": {
+    "start": "node jira-mcp-server.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "jira",
+    "atlassian",
+    "on-prem",
+    "server",
+    "datacenter"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.2.0",
+    "axios": "^1.7.9"
+  }
+}
+
