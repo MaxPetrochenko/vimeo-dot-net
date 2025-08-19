@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  mcp-jira-onprem:
+    build: .
+    image: mcp-jira-onprem:latest
+    container_name: mcp-jira-onprem
+    env_file:
+      - .env
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    # Uncomment to use with HTTP transport instead of stdio
+    # ports:
+    #   - "3000:3000"
+    # environment:
+    #   - TRANSPORT=http
+    #   - PORT=3000
