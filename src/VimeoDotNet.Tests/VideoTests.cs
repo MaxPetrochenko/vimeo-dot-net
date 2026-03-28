@@ -1,4 +1,7 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Shouldly;
 using VimeoDotNet.Enums;
 using VimeoDotNet.Exceptions;
@@ -259,6 +262,50 @@ namespace VimeoDotNet.Tests
                 {
                     video.EmbedPresets?.Id.ShouldBe(oldPresetId);
                 }
+            });
+        }
+
+        [Fact]
+        public async Task ShouldCorrectlyRetrieveVideosByChannel()
+        {
+            await AuthenticatedClient.WithTempVideo(async clipId =>
+            {
+                await AuthenticatedClient.WithTestChannel(async channelId =>
+                {
+                    await AuthenticatedClient.AddToChannelAsync(channelId, clipId);
+                    var videos = await AuthenticatedClient.GetVideosByChannelAsync(channelId, 1, null, fields: new[] { "uri", "name" });
+                    videos.ShouldNotBeNull();
+                    videos.Data.Count.ShouldBeGreaterThan(0);
+                    var video = videos.Data[0];
+                    video.ShouldNotBeNull();
+                    video.Uri.ShouldNotBeNull();
+                    video.Name.ShouldNotBeNull();
+                    video.Pictures.ShouldBeNull();
+                });
+            });
+        }
+
+        [Fact]
+        public async Task ShouldCorrectlyAssignCategoryToVideo()
+        {
+            await AuthenticatedClient.WithTempVideo(async clipId =>
+            {
+                await AuthenticatedClient.WithTestCategory(async category =>
+                {
+                    var video = await AuthenticatedClient.GetVideoAsync(clipId);
+                    while(video.Status == "uploading")
+                    {
+                        Thread.Sleep(5000);
+                        video = await AuthenticatedClient.GetVideoAsync(clipId);
+                    }
+                    await AuthenticatedClient.SuggestCategoriesAsync(clipId, new[] { category });
+                    video = await AuthenticatedClient.GetVideoAsync(clipId);
+                    video.ShouldNotBeNull();
+                    video.Categories.ShouldNotBeNull();
+                    video.Categories.ShouldHaveSingleItem();
+                    video.Categories[0].Name.Replace(" ", "").ToLowerInvariant().ShouldBe(category);
+                    await AuthenticatedClient.SuggestCategoriesAsync(clipId, Array.Empty<string>());
+                });
             });
         }
     }

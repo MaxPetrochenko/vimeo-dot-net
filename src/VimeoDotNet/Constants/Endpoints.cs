@@ -70,6 +70,7 @@
 
         public const string Videos = "/videos";
         public const string Video = "/videos/{clipId}";
+        public const string VideoCategory = "/videos/{clipId}/categories";
         public const string VideoComments = "/videos/{clipId}/comments";
         public const string VideoComment = "/videos/{clipId}/comments/{commentId}";
         public const string VideoCredits = "/videos/{clipId}/credits";
@@ -96,6 +97,7 @@
         public const string Tag = "/tags/{tagId}";
 
         public const string MeProjectVideo = "/me/projects/{projectId}/videos/{clipId}";
+        public const string MeProjectVideos = "/me/projects/{projectId}/videos";
         public const string ProjectVideo = "/users/{userId}/projects/{projectId}/videos/{clipId}";
         public const string ProjectVideos = "/users/{userId}/projects/{projectId}/videos";
 

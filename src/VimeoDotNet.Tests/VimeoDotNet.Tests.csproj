@@ -8,6 +8,9 @@
     <LangVersion>7.3</LangVersion>
   </PropertyGroup>
   <ItemGroup>
+    <None Remove="test.properties" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.9.1" />
     <PackageReference Include="Shouldly" Version="4.0.3" />
     <PackageReference Include="xunit" Version="2.4.1" />
@@ -20,5 +23,8 @@
     <EmbeddedResource Include="Resources\test.mp4" />
     <EmbeddedResource Include="Resources\test.png" />
     <EmbeddedResource Include="Resources\test.vtt" />
+    <EmbeddedResource Include="test.properties">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
   </ItemGroup>
 </Project>

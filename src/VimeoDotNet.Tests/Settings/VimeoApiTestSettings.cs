@@ -4,7 +4,8 @@
     {
         public VimeoApiTestSettings()
         {
-            UserId = 2433258;
+            //UserId = 2433258; //107803057
+            UserId = 107803057;
             PublicUserId = 115220313;
             PublicVideoId = 417178750;
         }

@@ -193,6 +193,64 @@ namespace VimeoDotNet
         /// <param name="clipId">Clip Id</param>
         Task MoveVideoToFolder(long projectId, long clipId);
 
+        /// <summary>
+        /// Get videos by ChannelId asynchronously
+        /// </summary>
+        /// <param name="channelId">Channel Id</param>
+        /// <param name="page">The page number to show.</param>
+        /// <param name="perPage">Number of items to show on each page. Max 50.</param>
+        /// <param name="query">Search query</param>
+        /// <param name="sort">The default sort order of an Album's videos</param>
+        /// <param name="direction">The direction that the results are sorted.</param>
+        /// <param name="fields">JSON filter, as per https://developer.vimeo.com/api/common-formats#json-filter </param>
+        /// <returns>Paginated videos</returns>
+        Task<Paginated<Video>> GetVideosByChannelAsync(long channelId, int? page = null, int? perPage = null,
+            string query = null, string sort = null, string direction = null, string[] fields = null);
+
+        /// <summary>
+        /// Get videos by Category asynchronously
+        /// </summary>
+        /// <param name="category">Category name</param>
+        /// <param name="page">The page number to show.</param>
+        /// <param name="perPage">Number of items to show on each page. Max 50.</param>
+        /// <param name="query">Search query</param>
+        /// <param name="sort">The default sort order of an Album's videos</param>
+        /// <param name="direction">The direction that the results are sorted.</param>
+        /// <param name="fields">JSON filter, as per https://developer.vimeo.com/api/common-formats#json-filter </param>
+        /// <returns>Paginated videos</returns>
+        Task<Paginated<Video>> GetVideosByCategoryAsync(string category, int? page = null, int? perPage = null,
+            string query = null, string sort = null, string direction = null, string[] fields = null);
+
+        /// <summary>
+        /// Get videos by GroupId asynchronously
+        /// </summary>
+        /// <param name="groupId">Group Id</param>
+        /// <param name="page">The page number to show.</param>
+        /// <param name="perPage">Number of items to show on each page. Max 50.</param>
+        /// <param name="query">Search query</param>
+        /// <param name="sort">The default sort order of an Album's videos</param>
+        /// <param name="direction">The direction that the results are sorted.</param>
+        /// <param name="fields">JSON filter, as per https://developer.vimeo.com/api/common-formats#json-filter </param>
+        /// <returns>Paginated videos</returns>
+        Task<Paginated<Video>> GetVideosByGroupAsync(long groupId, int? page = null, int? perPage = null,
+            string query = null, string sort = null, string direction = null, string[] fields = null);
+
+        /// <summary>
+        /// This method returns all the videos that belong to the specified folder.
+        /// </summary>
+        /// <param name="userId">The ID of the user.</param>
+        /// <param name="folderId">The ID of the folder.</param>
+        /// <param name="includeSubfolders">Whether to include subfolders in a search.</param>
+        /// <param name="page">The page number to show.</param>
+        /// <param name="perPage">Number of items to show on each page. Max 50.</param>
+        /// <param name="query">Search query</param>
+        /// <param name="sort">The default sort order of an Album's videos</param>
+        /// <param name="direction">The direction that the results are sorted.</param>
+        /// <param name="fields">JSON filter, as per https://developer.vimeo.com/api/common-formats#json-filter </param>
+        /// <returns>Paginated videos</returns>
+        Task<Paginated<Video>> GetVideosByFolderAsync(UserId userId, long folderId, bool? includeSubfolders = null, int? page = null, 
+            int? perPage = null, string query = null, string sort = null, string direction = null, string[] fields = null);
+
         #endregion
 
         #region Text tracks
@@ -536,6 +594,80 @@ namespace VimeoDotNet
         Task<Paginated<Folder>> GetUserFolders(UserId userId, int? page = null, int? perPage = null, string query = null, string[] fields = null);
 
 
+
+        #endregion
+
+        #region Categories
+
+        /// <summary>
+        /// This method returns every available category.
+        /// </summary>
+        /// <param name="direction">The direction that the results are sorted.</param>
+        /// <param name="page">Page number</param>
+        /// <param name="perPage">Video per page</param>
+        /// <param name="sort">Technique used to sort the results.</param>
+        /// <param name="fields">JSON filter, as per https://developer.vimeo.com/api/common-formats#json-filter</param>
+        /// <returns>Paginated categories</returns>
+        Task<Paginated<Category>> GetCategoriesAsync(string direction = null, int? page = null, int? perPage = null, 
+            string sort = null, string[] fields = null);
+
+        /// <summary>
+        /// This method sets multiple categories and subcategories for the specified video. 
+        /// The authenticated user must have edit access to the video.
+        /// </summary>
+        /// <param name="clipId">Clip Id</param>
+        /// <param name="categoryNames">Categories to add</param>
+        /// <param name="fields">JSON filter, as per https://developer.vimeo.com/api/common-formats#json-filter</param>
+        /// <returns>A video with categories</returns>
+        Task<Video> SuggestCategoriesAsync(long clipId, string[] categoryNames, string[] fields = null);
+
+        #endregion
+
+        #region Groups
+
+        /// <summary>
+        /// This method creates a new group.
+        /// </summary>
+        /// <param name="name">Group name</param>
+        /// <param name="description">Description</param>
+        /// <returns></returns>
+        Task<Group> CreateGroupAsync(string name, string description = null);
+
+        /// <summary>
+        /// This method deletes the specified group. The authenticated user must be the owner of the group.
+        /// </summary>
+        /// <param name="groupId">Group Id</param>
+        /// <returns></returns>
+        Task DeleteGroupAsync(long groupId);
+
+        /// <summary>
+        /// This method returns every available group.
+        /// </summary>
+        /// <param name="direction">The direction that the results are sorted.</param>
+        /// <param name="page">Page number</param>
+        /// <param name="perPage">Video per page</param>
+        /// <param name="sort">Technique used to sort the results.</param>
+        /// <param name="fields">JSON filter, as per https://developer.vimeo.com/api/common-formats#json-filter</param>
+        /// <returns>Paginated groups</returns>
+        Task<Paginated<Group>> GetGroupsAsync(string direction = null, int? page = null, int? perPage = null,
+            string sort = null, string[] fields = null);
+
+        /// <summary>
+        /// This method returns the specified group.
+        /// </summary>
+        /// <param name="groupId">Group Id</param>
+        /// <param name="fields">JSON filter, as per https://developer.vimeo.com/api/common-formats#json-filter</param>
+        /// <returns>A group</returns>
+        Task<Group> GetGroupAsync(long groupId, string[] fields = null);
+
+        /// <summary>
+        /// This method adds a video to the specified group. The authenticated user must be the owner of the group.
+        /// </summary>
+        /// <param name="groupId">Group Id</param>
+        /// <param name="clipId">Clip Id</param>
+        /// <param name="fields">JSON filter, as per https://developer.vimeo.com/api/common-formats#json-filter</param>
+        /// <returns></returns>
+        Task<Video> AddToGroupAsync(long groupId, long clipId, string[] fields = null);
 
         #endregion
     }

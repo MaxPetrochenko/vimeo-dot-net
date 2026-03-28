@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using VimeoDotNet.Constants;
 using VimeoDotNet.Enums;
@@ -223,6 +224,7 @@ namespace VimeoDotNet
             ThrowIfUnauthorized();
 
             var request = _apiRequestFactory.GetApiRequest(AccessToken);
+            request.ApiVersion = ApiVersions.v3_4;
             string endpoint;
             if (userId == null)
             {
@@ -674,47 +676,10 @@ namespace VimeoDotNet
             }
         }
 
-        /// <inheritdoc />
-        public async Task<Paginated<Video>> GetAllVideosFromFolderAsync(long projectId, UserId userId,
-            long? clipId = null, int? page = null,
-            int? perPage = null, string query = null,string direction = null, string[] fields = null)
-        {
-            try
-            {
-                var request = GenerateVideosFolderRequest(projectId, userId, clipId: clipId, query: query, page: page,
-                    perPage: perPage,
-                    direction: direction, fields: fields);
-                var response = await request.ExecuteRequestAsync<Paginated<Video>>().ConfigureAwait(false);
-                UpdateRateLimit(response);
-                CheckStatusCodeError(response, "Error retrieving account folder videos.", HttpStatusCode.NotFound);
 
-                if (response.StatusCode == HttpStatusCode.NotFound)
-                {
-                    return new Paginated<Video>
-                    {
-                        Data = new List<Video>(),
-                        Page = 0,
-                        Total = 0
-                    };
-                }
-
-                return response.Content;
-            }
-            catch (Exception ex)
-            {
-                if (ex is VimeoApiException)
-                {
-                    throw;
-                }
-
-                throw new VimeoApiException("Error retrieving account folder videos.", ex);
-            }
-        }
-
-        private IApiRequest GenerateVideosFolderRequest(long projectId, UserId userId, long? clipId = null,
-            int? page = null,
-            int? perPage = null, string sort = null, string direction = null, string query = null,
-            string[] fields = null)
+        private IApiRequest GenerateVideosFolderRequest(UserId userId, long projectId, bool? includeSubfolders = null, 
+            long? clipId = null, int? page = null, int? perPage = null, string sort = null, string direction = null, 
+            string query = null, string[] fields = null)
         {
             ThrowIfUnauthorized();
 
@@ -781,6 +746,11 @@ namespace VimeoDotNet
                 request.Query.Add("query", query);
             }
 
+            if(includeSubfolders.HasValue)
+            {
+                request.Query.Add("include_subfolders", includeSubfolders.Value.ToString());
+            }
+
             return request;
         }
 
@@ -816,6 +786,290 @@ namespace VimeoDotNet
             request.UrlSegments.Add("pictureId", pictureId.ToString());
 
             return request;
+        }
+
+        /// <inheritdoc />
+        public async Task<Paginated<Video>> GetVideosByChannelAsync(long channelId, int? page = null, int? perPage = null,
+            string query = null, string sort = null, string direction = null, string[] fields = null)
+        {
+            try
+            {
+                var request = GenerateChannelVideosRequest(channelId, page: page, perPage: perPage, query: query, 
+                    sort: sort, direction: direction, fields: fields);
+                var response = await request.ExecuteRequestAsync<Paginated<Video>>().ConfigureAwait(false);
+                UpdateRateLimit(response);
+                CheckStatusCodeError(response, "Error retrieving account channel videos.", HttpStatusCode.NotFound);
+
+                if(response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return new Paginated<Video>
+                    {
+                        Data = new List<Video>(),
+                        Page = 0,
+                        Total = 0
+                    };
+                }
+
+                return response.Content;
+            }
+            catch(Exception ex)
+            {
+                if(ex is VimeoApiException)
+                {
+                    throw;
+                }
+
+                throw new VimeoApiException("Error retrieving account channel videos.", ex);
+            }
+        }
+
+        private IApiRequest GenerateChannelVideosRequest(long channelId, int? page = null, int? perPage = null, 
+            string query = null, string sort = null, string direction = null, string[] fields = null)
+        {
+            ThrowIfUnauthorized();
+
+            var request = _apiRequestFactory.GetApiRequest(AccessToken);
+            var endpoint = Endpoints.ChannelVideos;
+            request.Method = HttpMethod.Get;
+            request.Path = endpoint;
+
+            request.UrlSegments.Add("channelId", channelId.ToString());
+
+            if(fields != null)
+            {
+                foreach(var field in fields)
+                {
+                    request.Fields.Add(field);
+                }
+            }
+
+            if(page.HasValue)
+            {
+                request.Query.Add("page", page.ToString());
+            }
+
+            if(perPage.HasValue)
+            {
+                request.Query.Add("per_page", perPage.ToString());
+            }
+
+            if(!string.IsNullOrEmpty(sort))
+            {
+                request.Query.Add("sort", sort);
+            }
+
+            if(!string.IsNullOrEmpty(direction))
+            {
+                request.Query.Add("direction", direction);
+            }
+
+            if(!string.IsNullOrEmpty(query))
+            {
+                request.Query.Add("query", query);
+            }
+
+            return request;
+        }
+
+        /// <inheritdoc />
+        public async Task<Paginated<Video>> GetVideosByCategoryAsync(string category, int? page = null, int? perPage = null,
+            string query = null, string sort = null, string direction = null, string[] fields = null)
+        {
+            try
+            {
+                var request = GenerateCategoryVideosRequest(category, page: page, perPage: perPage, query: query,
+                    sort: sort, direction: direction, fields: fields);
+                var response = await request.ExecuteRequestAsync<Paginated<Video>>().ConfigureAwait(false);
+                UpdateRateLimit(response);
+                CheckStatusCodeError(response, "Error retrieving account category videos.", HttpStatusCode.NotFound);
+
+                if(response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return new Paginated<Video>
+                    {
+                        Data = new List<Video>(),
+                        Page = 0,
+                        Total = 0
+                    };
+                }
+
+                return response.Content;
+            }
+            catch(Exception ex)
+            {
+                if(ex is VimeoApiException)
+                {
+                    throw;
+                }
+
+                throw new VimeoApiException("Error retrieving account category videos.", ex);
+            }
+        }
+
+        private IApiRequest GenerateCategoryVideosRequest(string category, int? page = null, int? perPage = null,
+            string query = null, string sort = null, string direction = null, string[] fields = null)
+        {
+            ThrowIfUnauthorized();
+
+            var request = _apiRequestFactory.GetApiRequest(AccessToken);
+            var endpoint = Endpoints.CategoryVideos;
+            request.Method = HttpMethod.Get;
+            request.Path = endpoint;
+
+            request.UrlSegments.Add("category", category.ToString());
+
+            if(fields != null)
+            {
+                foreach(var field in fields)
+                {
+                    request.Fields.Add(field);
+                }
+            }
+
+            if(page.HasValue)
+            {
+                request.Query.Add("page", page.ToString());
+            }
+
+            if(perPage.HasValue)
+            {
+                request.Query.Add("per_page", perPage.ToString());
+            }
+
+            if(!string.IsNullOrEmpty(sort))
+            {
+                request.Query.Add("sort", sort);
+            }
+
+            if(!string.IsNullOrEmpty(direction))
+            {
+                request.Query.Add("direction", direction);
+            }
+
+            if(!string.IsNullOrEmpty(query))
+            {
+                request.Query.Add("query", query);
+            }
+
+            return request;
+        }
+
+        /// <inheritdoc />
+        public async Task<Paginated<Video>> GetVideosByGroupAsync(long groupId, int? page = null, int? perPage = null,
+            string query = null, string sort = null, string direction = null, string[] fields = null)
+        {
+            try
+            {
+                var request = GenerateGroupVideosRequest(groupId, page: page, perPage: perPage, sort: sort,
+                    query: query, direction: direction, fields: fields);
+                var response = await request.ExecuteRequestAsync<Paginated<Video>>().ConfigureAwait(false);
+                UpdateRateLimit(response);
+                CheckStatusCodeError(response, "Error retrieving account group videos.", HttpStatusCode.NotFound);
+
+                if(response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return new Paginated<Video>
+                    {
+                        Data = new List<Video>(),
+                        Page = 0,
+                        Total = 0
+                    };
+                }
+
+                return response.Content;
+            }
+            catch(Exception ex)
+            {
+                if(ex is VimeoApiException)
+                {
+                    throw;
+                }
+
+                throw new VimeoApiException("Error retrieving account group videos.", ex);
+            }
+        }
+
+        private IApiRequest GenerateGroupVideosRequest(long groupId, int? page = null, int? perPage = null,
+            string query = null, string sort = null, string direction = null, string[] fields = null)
+        {
+            ThrowIfUnauthorized();
+
+            var request = _apiRequestFactory.GetApiRequest(AccessToken);
+            var endpoint = Endpoints.GroupVideos;
+            request.Method = HttpMethod.Get;
+            request.Path = endpoint;
+
+            request.UrlSegments.Add("groupId", groupId.ToString());
+
+            if(fields != null)
+            {
+                foreach(var field in fields)
+                {
+                    request.Fields.Add(field);
+                }
+            }
+
+            if(page.HasValue)
+            {
+                request.Query.Add("page", page.ToString());
+            }
+
+            if(perPage.HasValue)
+            {
+                request.Query.Add("per_page", perPage.ToString());
+            }
+
+            if(!string.IsNullOrEmpty(sort))
+            {
+                request.Query.Add("sort", sort);
+            }
+
+            if(!string.IsNullOrEmpty(direction))
+            {
+                request.Query.Add("direction", direction);
+            }
+
+            if(!string.IsNullOrEmpty(query))
+            {
+                request.Query.Add("query", query);
+            }
+
+            return request;
+        }
+
+        /// <inheritdoc />
+        public async Task<Paginated<Video>> GetVideosByFolderAsync(UserId userId, long folderId, bool? includeSubfolders = null, int? page = null,
+            int? perPage = null, string query = null, string sort = null, string direction = null, string[] fields = null)
+        {
+            try
+            {
+                var request = GenerateVideosFolderRequest(userId, folderId, includeSubfolders: includeSubfolders, page: page, 
+                    perPage: perPage, sort: sort, query: query, direction: direction, fields: fields);
+                var response = await request.ExecuteRequestAsync<Paginated<Video>>().ConfigureAwait(false);
+                UpdateRateLimit(response);
+                CheckStatusCodeError(response, "Error retrieving account folder videos.", HttpStatusCode.NotFound);
+
+                if(response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    return new Paginated<Video>
+                    {
+                        Data = new List<Video>(),
+                        Page = 0,
+                        Total = 0
+                    };
+                }
+
+                return response.Content;
+            }
+            catch(Exception ex)
+            {
+                if(ex is VimeoApiException)
+                {
+                    throw;
+                }
+
+                throw new VimeoApiException("Error retrieving account folder videos.", ex);
+            }
         }
     }
 }

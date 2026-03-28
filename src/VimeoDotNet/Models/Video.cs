@@ -164,6 +164,13 @@ namespace VimeoDotNet.Models
         public VideoStats Stats { get; set; }
 
         /// <summary>
+        /// Categories
+        /// </summary>
+        [PublicAPI]
+        [JsonProperty(PropertyName = "categories")]
+        public List<Category> Categories { get; set; }
+
+        /// <summary>
         /// Metadata
         /// </summary>
         [PublicAPI]

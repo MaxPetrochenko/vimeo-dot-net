@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using Shouldly;
@@ -81,5 +82,54 @@ namespace VimeoDotNet.Tests
                 }
             }
         }
+
+        /// <summary>
+        /// Execute action with test channel
+        /// </summary>
+        /// <param name="client">Vimeo client</param>
+        /// <param name="action">Test action with clip Id</param>
+        /// <returns>The result task</returns>
+        public static async Task WithTestChannel(this IVimeoClient client, Func<long, Task> action)
+        {
+            long? tempChannelId = null;
+            try
+            {
+                var channel = await client.CreateChannelAsync(new EditChannelParameters()
+                {
+                    Name = "TestChannel",
+                    Privacy = ChannelPrivacyOption.Anybody,
+                });
+                tempChannelId = channel.GetChannelId();
+
+                await action(tempChannelId.Value);
+            }
+            finally
+            {
+                if(tempChannelId != null)
+                {
+                    await client.DeleteChannelAsync(tempChannelId.Value);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Execute action with test category
+        /// </summary>
+        /// <param name="client">Vimeo client</param>
+        /// <param name="action">Test action with category</param>
+        /// <returns>The result task</returns>
+        public static async Task WithTestCategory(this IVimeoClient client, Func<string, Task> action)
+        {
+            var categories = await client.GetCategoriesAsync();
+            var category = categories.Data.FirstOrDefault();
+            var categoryName = category?.Name.Replace(" ", "").ToLowerInvariant();
+
+            await action(categoryName);
+        }
+
+        //public static async Task WithTestGroup(this IVimeoClient client, Func<long, Task> action)
+        //{
+        //    var groups = await client.GetVideosByGroupAsync()
+        //}
     }
 }
